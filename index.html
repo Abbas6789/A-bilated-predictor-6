@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AB LITER V6 - FINAL FIXED</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --bg: #030508; --card: #0d1117; --green: #00ff88; --red: #ff3131; --gold: #ffd700; --blue: #00e5ff; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        html, body { height: 100%; margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; width: 100%; position: fixed; }
+        
+        .app-container { width: 100%; max-width: 420px; height: 100vh; padding: 20px; margin: auto; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        .logo-area { text-align: center; margin-bottom: 15px; }
+        .logo-area h1 { color: var(--red); font-style: italic; font-size: 28px; margin: 0; text-shadow: 0 0 10px rgba(255,49,49,0.3); }
+
+        /* Login Section */
+        .auth-box { background: linear-gradient(145deg, #111, #000); padding: 20px; border-radius: 20px; border: 1px solid #222; margin-bottom: 10px; }
+        .main-input { width: 100%; padding: 15px; background: #000; border: 1px solid #333; color: var(--green); border-radius: 12px; margin-bottom: 10px; text-align: center; font-size: 16px; border: 1px solid #444; }
+        
+        .btn-glow { width: 100%; padding: 16px; border-radius: 15px; border: none; font-weight: bold; background: linear-gradient(90deg, #00ff88, #00b060); color: black; cursor: pointer; text-transform: uppercase; font-size: 14px; }
+        
+        /* Demo Button - Right under Login */
+        .demo-btn { background: rgba(255,255,255,0.05); border: 1px solid #333; color: #888; width: 100%; padding: 12px; border-radius: 12px; margin-bottom: 20px; cursor: pointer; font-size: 12px; }
+
+        /* Hacker Screen Area */
+        .scan-area { background: #000; height: 140px; border-radius: 25px; border: 1px solid #222; margin: 15px 0; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .laser { position: absolute; width: 100%; height: 2px; background: var(--blue); top: 0; box-shadow: 0 0 15px var(--blue); display: none; }
+        #res-display { font-size: 32px; font-weight: bold; z-index: 5; text-shadow: 0 0 10px var(--blue); text-align: center; }
+
+        /* Payment Buttons - Joined together */
+        .pkg-list { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; padding-bottom: 30px; }
+        .pkg-btn { background: #0d1117; padding: 15px; border-radius: 12px; border: 1px solid #222; text-decoration: none; color: white; cursor: pointer; border-left: 4px solid var(--green); }
+        .pkg-btn.gold-border { border-color: var(--gold); border-left-color: var(--gold); }
+        .pkg-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+        .pkg-details { display: flex; justify-content: space-between; font-size: 10px; color: #777; border-top: 1px solid #222; padding-top: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="login-screen">
+        <div class="logo-area">
+            <h1>AB LITER V6</h1>
+            <p style="font-size: 10px; color: var(--blue); margin: 0;">OFFICIAL AI ID TRACKER</p>
+        </div>
+
+        <div class="auth-box">
+            <input type="number" id="user-game-id" class="main-input" placeholder="PASTE YOUR GAME ID">
+            <input type="text" id="master-key" class="main-input" placeholder="ENTER VIP ACCESS KEY">
+            <button class="btn-glow" onclick="validateKey()">ACTIVATE VIP ACCESS</button>
+        </div>
+        
+        <button class="demo-btn" onclick="startDemo()">TRY FREE DEMO (3 SIGNALS LEFT)</button>
+
+        <div class="pkg-list">
+            <p style="text-align:center; font-size:10px; color:#444; margin: 0 0 5px 0;">SELECT PACKAGE TO COPY EASYPAISA NUMBER</p>
+            
+            <div class="pkg-btn" onclick="copyAndPay('400 PKR')">
+                <div class="pkg-header"><span>Trial (24h)</span><span style="color:var(--green)">400 PKR</span></div>
+                <div class="pkg-details"><span>EP: 03461785207</span><span>Ghulam Hussain</span></div>
+            </div>
+
+            <div class="pkg-btn" onclick="copyAndPay('1500 PKR')">
+                <div class="pkg-header"><span>Monthly Pro</span><span style="color:var(--green)">1500 PKR</span></div>
+                <div class="pkg-details"><span>EP: 03461785207</span><span>Ghulam Hussain</span></div>
+            </div>
+
+            <div class="pkg-btn gold-border" onclick="copyAndPay('5100 PKR')">
+                <div class="pkg-header"><span style="color:var(--gold)">Lifetime Elite</span><span style="color:var(--gold)">5100 PKR</span></div>
+                <div class="pkg-details"><span>EP: 03461785207</span><span>Ghulam Hussain</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="hack-page" style="display:none;">
+        <h2 id="hack-title" style="color:var(--blue); text-align:center; font-size: 16px;">TRACKING ACTIVE</h2>
+        <div class="scan-area">
+            <div id="laser-line" class="laser"></div>
+            <div id="res-display">READY</div>
+        </div>
+        <button class="btn-glow" onclick="generateSignal()">GENERATE SIGNAL</button>
+        <p id="status-msg" style="text-align:center; font-size:11px; margin-top:15px; color: #444;"></p>
+        <p onclick="location.reload()" style="text-align:center; color:#333; cursor:pointer; margin-top:20px; font-size: 12px;">Logout System</p>
+    </div>
+</div>
+
+<script>
+    let isVip = false;
+    let demoCount = 0;
+    const epNumber = "03461785207";
+
+    function copyAndPay(price) {
+        navigator.clipboard.writeText(epNumber).then(() => {
+            alert("EasyPaisa Number Copied: " + epNumber + "\nPay " + price + " and send screenshot to WhatsApp.");
+            window.location.href = "https://wa.me/923461785207?text=Hi%20Ghulam%20Hussain,%20I%20have%20copied%20your%20number.%20I%20want%20to%20buy%20the%20" + price + "%20package.";
+        });
+    }
+
+    function validateKey() {
+        const id = document.getElementById('user-game-id').value;
+        const key = document.getElementById('master-key').value.trim();
+        if(!id) { alert("Please Enter Game ID!"); return; }
+        if(key.length > 3) {
+            isVip = true;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('hack-page').style.display = 'block';
+            document.getElementById('hack-title').innerText = "ID: " + id + " (VIP)";
+        } else { alert("Invalid Key!"); }
+    }
+
+    function startDemo() {
+        const id = document.getElementById('user-game-id').value;
+        if(!id) { alert("Please Enter Game ID first!"); return; }
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('hack-page').style.display = 'block';
+        document.getElementById('hack-title').innerText = "ID: " + id + " (DEMO)";
+    }
+
+    function generateSignal() {
+        if(!isVip && demoCount >= 3) {
+            alert("Demo Expired! Please buy a VIP Key.");
+            location.reload(); return;
+        }
+        
+        const res = document.getElementById('res-display');
+        const laser = document.getElementById('laser-line');
+        res.innerText = "TRACKING ID...";
+        res.style.fontSize = "18px";
+        laser.style.display = "block";
+        laser.animate([{top: '0%'}, {top: '100%'}], {duration: 700, iterations: 2});
+
+        setTimeout(() => {
+            laser.style.display = "none";
+            const animals = ["GREEN DRAGON", "WHITE TIGER", "ROSEFINCH", "BLACK TORTOISE"];
+            res.innerText = animals[Math.floor(Math.random() * animals.length)];
+            res.style.color = "var(--green)";
+            res.style.fontSize = "32px";
+            if(!isVip) { demoCount++; document.getElementById('status-msg').innerText = "SIGNALS LEFT: " + (3-demoCount); }
+        }, 1500);
+    }
+</script>
+</body>
+</html>
